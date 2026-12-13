@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#13203a">
+<title>Mistérios de Natal da Família</title>
+<meta name="claude:search" content="Jogo de mistério em português para a família jogar no Natal em equipas: vários casos com suspeitos que são os próprios familiares, pistas em papéis com QR code escondidos pela casa, dossier, acusação final e cronómetro. Funciona no telemóvel iOS e Android.">
+<style>
+:root{
+  --night:#13203a; --night2:#0b1426; --paper:#f2e8d2; --ink:#2b2218; --ribbon:#b3262e;
+  --gold:#d8a545; --muted:#6d5f4b; --cream:#e9dfc8; --ok:#2f6b3f; --team:#d8a545;
+  --disp:Georgia,'Times New Roman',serif; --type:'Courier New',ui-monospace,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(1200px 700px at 50% -10%,#1d315a 0%,var(--night) 45%,var(--night2) 100%) fixed;
+  color:var(--cream);font:17px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  padding-bottom:calc(30px + env(safe-area-inset-bottom,0px));
+}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+header,main,footer{position:relative;z-index:1}
+header{max-width:720px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-family:var(--disp);font-size:20px;line-height:1.1;text-decoration:none;color:var(--cream)}
+.brand small{display:block;font:11px var(--type);letter-spacing:.14em;color:var(--gold);text-transform:uppercase}
+.chip{font:13px var(--type);border:2px solid var(--team);color:var(--cream);border-radius:20px;padding:4px 10px;background:rgba(0,0,0,.25);white-space:nowrap;text-decoration:none}
+main{max-width:720px;margin:0 auto;padding:6px 16px 20px}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.15;margin:10px 0 6px;text-wrap:balance}
+h1{font-size:32px} h2{font-size:26px} h3{font-size:20px}
+p{margin:0 0 10px}
+a{color:var(--gold)}
+.paper{background:var(--paper);color:var(--ink);border-radius:8px;padding:16px;margin:14px 0;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.4)}
+.paper::before{content:"";position:absolute;left:14px;top:-5px;width:46px;height:12px;background:var(--ribbon);border-radius:2px}
+.paper h3{color:#4a1a1a}
+.paper .muted,.muted{color:var(--muted)}
+.paper blockquote{margin:8px 0;padding:8px 12px;border-left:4px solid var(--ribbon);background:rgba(0,0,0,.05);font-style:italic}
+.nota{font-family:var(--type);font-size:15px;border-top:1px dashed var(--muted);padding-top:8px;margin-top:10px}
+.dica{font-family:var(--type);font-size:15px;color:#6a1c1c}
+.castigo{background:#fff6dd;border:2px dashed var(--ribbon);border-radius:6px;padding:10px}
+.btn{display:block;width:100%;border:0;border-radius:10px;padding:14px 16px;font:600 17px system-ui,sans-serif;background:var(--ribbon);color:#fff;cursor:pointer;text-align:center;text-decoration:none;margin:10px 0}
+.btn.sec{background:rgba(255,255,255,.1);color:var(--cream);border:1px solid rgba(255,255,255,.25)}
+.btn.small{display:inline-block;width:auto;padding:8px 14px;font-size:15px;margin:4px 6px 4px 0}
+.grid{display:grid;gap:10px}
+.teams{grid-template-columns:1fr 1fr}
+.team{border:3px solid var(--c);border-radius:12px;background:rgba(0,0,0,.25);color:var(--cream);padding:18px 8px;font:600 18px system-ui;cursor:pointer}
+.team span{display:block;font-size:34px}
+.tabs{display:flex;gap:6px;margin:8px 0;overflow-x:auto}
+.tabs button{flex:1;min-width:76px;padding:10px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:var(--cream);font:600 14px system-ui;cursor:pointer}
+.tabs button.on{background:var(--team);color:#1a1405;border-color:var(--team)}
+.timer{font:600 22px var(--type);color:var(--gold)}
+.sub{font:13px var(--type);opacity:.85}
+.card-case{display:flex;gap:12px;align-items:center}
+.card-case .ic{font-size:40px}
+.tag{display:inline-block;font:12px var(--type);padding:2px 8px;border-radius:12px;background:var(--ok);color:#fff;margin-left:6px;vertical-align:middle}
+.tag.red{background:var(--ribbon)}
+.susp{display:flex;gap:12px;cursor:pointer}
+.susp .em{font-size:34px}
+.susp.out{opacity:.45}
+.susp.out h3{text-decoration:line-through}
+.notes{margin:6px 0 0;padding:8px;background:rgba(47,107,63,.14);border-radius:6px;font-size:15px}
+.q label{display:block;border:2px solid #b9ab8f;border-radius:8px;padding:10px;margin:6px 0;cursor:pointer;background:rgba(255,255,255,.5)}
+.q input{margin-right:8px}
+.q label:has(input:checked){border-color:var(--ribbon);background:#fde3e3}
+input[type=text]{width:100%;padding:12px;border-radius:8px;border:2px solid var(--muted);font:17px var(--type)}
+.big{font-size:60px;text-align:center}
+details summary{cursor:pointer;font:600 17px var(--disp)}
+.msg{padding:10px;border-radius:8px;background:rgba(179,38,46,.25);border:1px solid var(--ribbon);margin:10px 0}
+footer{max-width:720px;margin:20px auto 0;padding:0 16px;text-align:center;opacity:.7;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="snow"></canvas>
+<header id="hd"></header>
+<main id="app"></main>
+<footer id="ft"></footer>
+<script src="cases.js"></script>
+<script src="cases2.js"></script>
+<script src="cases3.js"></script>
+<script>
+(function(){
+'use strict';
+var KEY='mn_estado_v1';
+var $app=document.getElementById('app'), $hd=document.getElementById('hd'), $ft=document.getElementById('ft');
+var tab='caso', timerId=null;
+
+/* ---------- estado ---------- */
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+var S=load(); if(!S.casos)S.casos={};
+function caso(id){return CASOS.filter(function(c){return c.id===id})[0]}
+function est(id){ if(!S.casos[id])S.casos[id]={inicio:null,fim:null,pistas:{},riscados:{},tent:0,dicas:0,desistiu:false,ultimo:null,msg:null}; return S.casos[id]}
+function equipa(){return EQUIPAS.filter(function(e){return e.id===S.equipa})[0]}
+function pad(n){return (n<10?'0':'')+n}
+function fmt(ms){var s=Math.max(0,Math.round(ms/1000));var h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+'h ':'')+pad(m)+'m '+pad(s%60)+'s'}
+function pen(e){return e.tent*3+e.dicas*5+(e.desistiu?30:0)} // minutos
+function total(e){return ((e.fim||Date.now())-e.inicio)+pen(e)*60000}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+/* ---------- cabeçalho ---------- */
+function header(){
+  var eq=equipa();
+  document.documentElement.style.setProperty('--team',eq?eq.cor:'#d8a545');
+  $hd.innerHTML='<a class="brand" href="#/"><small>Natal em família</small>Mistérios de Natal</a>'+
+    (eq?'<a class="chip" href="#/equipa">'+eq.emoji+' '+esc(S.nomeEquipa||'Equipa '+eq.nome)+'</a>':'');
+}
+
+/* ---------- ecrãs ---------- */
+function telaEquipa(next){
+  var h='<h1>Quem és tu?</h1><p>Escolhe a cor da tua equipa. Tudo o que descobrires fica guardado <b>neste telemóvel</b>, por isso combinem na equipa quem lê as pistas em voz alta.</p><div class="grid teams">';
+  EQUIPAS.forEach(function(e){h+='<button class="team" style="--c:'+e.cor+'" data-eq="'+e.id+'"><span>'+e.emoji+'</span>Equipa '+e.nome+'</button>'});
+  h+='</div><p style="margin-top:14px">Nome da equipa (opcional)</p><input type="text" id="nm" maxlength="24" placeholder="Ex.: Os Inspetores do Bacalhau" value="'+esc(S.nomeEquipa||'')+'">';
+  $app.innerHTML=h;
+  [].forEach.call($app.querySelectorAll('[data-eq]'),function(b){b.onclick=function(){
+    S.equipa=b.dataset.eq;S.nomeEquipa=document.getElementById('nm').value.trim();save(S);
+    var n=next||'#/';
+    if(location.hash===n)render();else location.hash=n;
+  }});
+}
+
+function telaHome(){
+  var h='<h1>Os casos da família</h1><p>Há mistérios por resolver nesta consoada, e os suspeitos são… <b>vocês</b>. Em equipa, procurem os papéis com QR code escondidos, leiam as pistas e acusem o culpado antes das outras equipas.</p>';
+  CASOS.forEach(function(c){
+    var e=est(c.id),n=Object.keys(e.pistas).length,tag='';
+    if(e.fim)tag='<span class="tag">terminado</span>';else if(e.inicio)tag='<span class="tag red">em curso</span>';
+    h+='<a class="paper" href="#/caso/'+c.id+'" style="display:block;text-decoration:none;color:var(--ink)"><div class="card-case"><div class="ic">'+c.icone+'</div><div><h3 style="margin:0">'+c.titulo+tag+'</h3><div class="muted">'+c.resumo+'</div><div class="sub muted">⏱ '+c.duracao+' · 🔎 '+n+'/'+c.pistas.length+' pistas</div></div></div></a>';
+  });
+  $app.innerHTML=h;
+}
+
+function abrirCaso(id){
+  var c=caso(id); if(!c){location.hash='#/';return}
+  var e=est(id);
+  if(!e.inicio){
+    $app.innerHTML='<div class="big">'+c.icone+'</div><h1>'+c.titulo+'</h1><p>'+c.resumo+'</p><div class="paper"><p><b>Antes de começar:</b></p><p>⏱ O tempo só começa a contar quando carregares em "Começar".</p><p>🔎 As pistas estão em papéis com QR code, escondidos pela loja, pela churrasqueira e pela horta. Quem encontrar um, lê-o com a câmara do telemóvel.</p><p>⚖️ Acusação errada: +3 min. Dica: +5 min. Ganha a equipa com menos tempo total.</p></div><button class="btn" id="go">Começar o caso</button><a class="btn sec" href="#/">Voltar</a>';
+    document.getElementById('go').onclick=function(){e.inicio=Date.now();save(S);render()};
+    return;
+  }
+  $app.innerHTML='<h2>'+c.icone+' '+c.titulo+'</h2><div class="timer" id="tm"></div><div class="sub" id="tmsub"></div>'+
+    '<div class="tabs"><button data-t="caso">📁 Caso</button><button data-t="susp">🕵️ Suspeitos</button><button data-t="doss">🔎 Dossier</button><button data-t="acus">⚖️ Acusar</button></div><div id="tc"></div>';
+  [].forEach.call($app.querySelectorAll('[data-t]'),function(b){b.onclick=function(){tab=b.dataset.t;conteudo(c,e)}});
+  conteudo(c,e); tick(c,e);
+}
+
+function conteudo(c,e){
+  [].forEach.call($app.querySelectorAll('[data-t]'),function(b){b.classList.toggle('on',b.dataset.t===tab)});
+  var el=document.getElementById('tc'),h='';
+  if(tab==='caso'){
+    h='<div class="paper">'+c.intro+'</div>';
+    if(e.dicas>0){h+='<div class="paper"><h3>💡 Dicas pedidas</h3>';for(var i=0;i<e.dicas;i++)h+='<p>'+(i+1)+'. '+c.dicas[i]+'</p>';h+='</div>'}
+    if(!e.fim&&e.dicas<c.dicas.length)h+='<button class="btn sec" id="dica">💡 Pedir uma dica (+5 min)</button>';
+    h+='<a class="btn sec" href="#/">Voltar aos casos</a>';
+  }
+  if(tab==='susp'){
+    h='<p class="sub">Toca num suspeito para o riscar quando tiverem a certeza de que é inocente.</p>';
+    c.suspeitos.forEach(function(s){
+      var out=e.riscados[s.id],notas='';
+      c.pistas.forEach(function(p){if(e.pistas[p.id]&&p.revela&&p.revela[s.id])notas+='<p>🔎 <b>'+esc(p.titulo)+':</b> '+p.revela[s.id]+'</p>'});
+      h+='<div class="paper susp'+(out?' out':'')+'" data-s="'+s.id+'"><div class="em">'+s.emoji+'</div><div><h3 style="margin:0">'+s.nome+(s.alcunha?' <span class="muted">"'+s.alcunha+'"</span>':'')+'</h3><div class="muted">'+s.desc+'</div><p style="margin-top:6px">'+s.dito+'</p>'+(notas?'<div class="notes">'+notas+'</div>':'')+'</div></div>';
+    });
+  }
+  if(tab==='doss'){
+    var n=Object.keys(e.pistas).length;
+    h='<p><b>'+n+' de '+c.pistas.length+' pistas</b> encontradas.</p>';
+    c.pistas.forEach(function(p){ if(e.pistas[p.id]){h+='<details class="paper"'+(e.ultimo==p.id?' open':'')+'><summary>#'+p.id+' · '+esc(p.titulo)+'</summary>'+p.texto+'</details>'}});
+    if(!n)h+='<div class="paper"><p>Ainda nada. Procurem os papéis com QR code! 🔦</p></div>';
+    if(!e.fim)h+='<div class="paper"><p><b>O QR code não funciona?</b> Escreve o número que está no papel:</p><input type="text" id="cod" inputmode="numeric" placeholder="Ex.: 3"><button class="btn small" id="okcod" style="margin-top:8px">Abrir pista</button><div id="codmsg" class="sub"></div></div>';
+  }
+  if(tab==='acus') h=telaAcusar(c,e);
+  el.innerHTML=h;
+  bind(c,e);
+}
+
+function telaAcusar(c,e){
+  if(e.fim||e.desistiu){return resultado(c,e)}
+  var h='<p>Só acusem quando tiverem a certeza. <b>Cada tentativa errada custa 3 minutos.</b></p>';
+  if(e.msg){h+='<div class="msg">'+e.msg+'</div>'}
+  h+='<form id="fa">';
+  c.perguntas.forEach(function(q){
+    h+='<div class="paper q"><h3>'+q.texto+'</h3>';
+    q.opcoes.forEach(function(o){h+='<label><input type="radio" name="'+q.id+'" value="'+o.id+'"> '+esc(o.t)+'</label>'});
+    h+='</div>';
+  });
+  h+='<button class="btn" type="submit">⚖️ Fazer a acusação</button></form><button class="btn sec" id="des">Desistir e ver a solução (+30 min)</button>';
+  return h;
+}
+
+function resultado(c,e){
+  var eq=equipa(),n=Object.keys(e.pistas).length;
+  return '<div class="paper"><div class="big">'+(e.desistiu?'🏳️':'🎉')+'</div><h2 style="text-align:center">'+(e.desistiu?'Solução revelada':'Caso resolvido!')+'</h2>'+
+   '<p style="text-align:center" class="sub">Mostra este ecrã ao árbitro</p>'+
+   '<div class="nota"><b>Equipa:</b> '+eq.emoji+' '+esc(S.nomeEquipa||eq.nome)+'<br><b>Tempo total:</b> '+fmt(total(e))+'<br><span class="muted">tempo real '+fmt(e.fim-e.inicio)+' + penalizações '+pen(e)+' min</span><br><b>Pistas encontradas:</b> '+n+'/'+c.pistas.length+'<br><b>Tentativas erradas:</b> '+e.tent+' · <b>Dicas:</b> '+e.dicas+'</div></div>'+
+   '<div class="paper"><h3>A verdade</h3>'+c.epilogo+'</div><a class="btn" href="#/">Ver outros casos</a><button class="btn sec" id="rst">Recomeçar este caso</button>';
+}
+
+function bind(c,e){
+  var d=document.getElementById('dica'); if(d)d.onclick=function(){if(e.dicas<c.dicas.length){e.dicas++;save(S);conteudo(c,e)}};
+  [].forEach.call($app.querySelectorAll('[data-s]'),function(el){el.onclick=function(){var k=el.dataset.s;e.riscados[k]=!e.riscados[k];save(S);conteudo(c,e)}});
+  var ok=document.getElementById('okcod'); if(ok)ok.onclick=function(){
+    var v=parseInt(document.getElementById('cod').value.replace(/\D/g,''),10),p=c.pistas.filter(function(x){return x.id===v})[0];
+    if(p){location.hash='#/p/'+c.id+'/'+p.id}else document.getElementById('codmsg').textContent='Esse número não existe neste caso.';
+  };
+  var f=document.getElementById('fa'); if(f)f.onsubmit=function(ev){
+    ev.preventDefault();
+    var certas=0,tot=c.perguntas.length,faltam=false;
+    c.perguntas.forEach(function(q){
+      var r=f.querySelector('input[name="'+q.id+'"]:checked'); if(!r){faltam=true;return}
+      if(r.value===atob(q.certa))certas++;
+    });
+    if(faltam){e.msg='Responde às '+tot+' perguntas antes de acusar.';save(S);conteudo(c,e);return}
+    if(certas===tot){e.fim=Date.now();e.msg=null;save(S);tick(c,e);conteudo(c,e);window.scrollTo(0,0);return}
+    e.tent++;e.msg='❌ Acusação falhada: <b>'+certas+' de '+tot+'</b> respostas certas. +3 minutos de penalização. Revejam o dossier.';save(S);conteudo(c,e);window.scrollTo(0,0);
+  };
+  var de=document.getElementById('des'); if(de)de.onclick=function(){if(confirm('Ver a solução? Perdem 30 minutos e o caso fica terminado.')){e.desistiu=true;e.fim=Date.now();save(S);tick(c,e);conteudo(c,e)}};
+  var rs=document.getElementById('rst'); if(rs)rs.onclick=function(){if(confirm('Apagar o progresso deste caso e recomeçar?')){delete S.casos[c.id];save(S);tab='caso';render()}};
+}
+
+function tick(c,e){
+  clearInterval(timerId);
+  function u(){var t=document.getElementById('tm');if(!t){clearInterval(timerId);return}
+    t.textContent='⏱ '+fmt(total(e));
+    document.getElementById('tmsub').textContent=pen(e)?('inclui '+pen(e)+' min de penalizações'):'cada minuto conta'}
+  u(); if(!e.fim)timerId=setInterval(u,1000);
+}
+
+function pistaScan(cid,pid){
+  var c=caso(cid),p=c&&c.pistas.filter(function(x){return String(x.id)===String(pid)})[0];
+  if(!p){$app.innerHTML='<div class="paper"><h3>Código inválido</h3><p>Este QR não pertence a nenhum caso.</p></div><a class="btn" href="#/">Voltar</a>';return}
+  var e=est(cid);
+  if(!e.inicio)e.inicio=Date.now();
+  var nova=!e.pistas[p.id];
+  if(nova){e.pistas[p.id]=Date.now()}
+  e.ultimo=p.id;save(S);
+  var n=Object.keys(e.pistas).length;
+  $app.innerHTML='<p class="sub">'+c.icone+' '+c.titulo+' · pista '+p.id+' de '+c.pistas.length+(nova?'':' · já estava no dossier')+'</p>'+
+   '<div class="paper"><h3>🔎 '+esc(p.titulo)+'</h3>'+p.texto+'</div>'+
+   '<p class="sub" style="text-align:center">'+n+' de '+c.pistas.length+' pistas no dossier deste telemóvel</p>'+
+   '<a class="btn" href="#/caso/'+cid+'" id="vd">Ir ao caso</a>';
+  document.getElementById('vd').onclick=function(){tab='doss'};
+}
+
+/* ---------- router ---------- */
+function render(){
+  clearInterval(timerId);
+  header();
+  var h=location.hash||'#/', m;
+  window.scrollTo(0,0);
+  $ft.innerHTML='';
+  if(h==='#/equipa'){telaEquipa('#/');return}
+  if(!S.equipa){telaEquipa(h);return}
+  if((m=h.match(/^#\/p\/([\w-]+)\/(\d+)/))){pistaScan(m[1],m[2]);return}
+  if((m=h.match(/^#\/caso\/([\w-]+)/))){abrirCaso(m[1]);return}
+  telaHome();
+  $ft.innerHTML='<a href="#/" id="clr">Apagar todo o progresso deste telemóvel</a>';
+  document.getElementById('clr').onclick=function(ev){ev.preventDefault();if(confirm('Apagar tudo (equipa e progresso)?')){localStorage.removeItem(KEY);S={casos:{}};render()}};
+}
+window.addEventListener('hashchange',render);
+render();
+
+/* ---------- neve ---------- */
+(function(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var c=document.getElementById('snow'),x=c.getContext('2d'),f=[],W,H;
+  function rs(){W=c.width=innerWidth;H=c.height=innerHeight}
+  rs();addEventListener('resize',rs);
+  for(var i=0;i<45;i++)f.push({x:Math.random()*2000,y:Math.random()*1200,r:Math.random()*2.2+.6,v:Math.random()*.6+.25});
+  (function d(){x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.7)';
+    f.forEach(function(p){p.y+=p.v;p.x+=Math.sin(p.y/40)*.3;if(p.y>H){p.y=-5;p.x=Math.random()*W}x.beginPath();x.arc(p.x%W,p.y,p.r,0,6.3);x.fill()});
+    requestAnimationFrame(d)})();
+})();
+})();
+</script>
+</body>
+</html>
