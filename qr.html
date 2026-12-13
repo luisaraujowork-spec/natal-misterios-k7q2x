@@ -25,7 +25,7 @@ button.sec{background:#456}
 .team-sheet td[contenteditable]{background:#fffbe6}
 .pb{page-break-before:always}
 body.mode-cards .folha{display:none}
-body.mode-folha .cartoes{display:none}
+body.mode-folha .cartoes,body.mode-folha .jogo{display:none}
 @media print{
   .ctl,.noprint{display:none}
   body{background:#fff;padding:0}
@@ -46,6 +46,7 @@ body.mode-folha .cartoes{display:none}
   <p style="font-size:13px;color:#555">Os cartões não têm o título da pista nem o local. Imprime, recorta e esconde segundo a folha do organizador, uma cor por equipa. Os locais são sugestões: podes editá-los na tabela (clica no texto) antes de imprimir a folha.</p>
 </div>
 
+<div class="jogo" style="text-align:center;background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:14px"><h2 style="margin:0 0 6px">📱 QR do jogo (aponta a câmara do telemóvel)</h2><div id="qrjogo" style="width:260px;margin:auto"></div><p style="font-size:13px;color:#555">Imprime também este QR e cola-o à entrada, para as equipas abrirem o jogo.</p></div>
 <div class="cartoes" id="cartoes"></div>
 <div class="folha" id="folha"></div>
 
@@ -83,6 +84,8 @@ body.mode-folha .cartoes{display:none}
   [base,sel,document.getElementById('nteams')].forEach(function(e){e.addEventListener('input',desenhar);e.addEventListener('change',desenhar)});
   document.getElementById('b1').onclick=function(){document.body.className='mode-cards';window.print()};
   document.getElementById('b2').onclick=function(){document.body.className='mode-folha';window.print()};
+  function qrjogo(){document.getElementById("qrjogo").innerHTML=qrsvg(base.value)}
+  base.addEventListener("input",qrjogo);qrjogo();
   window.addEventListener('afterprint',function(){document.body.className='mode-cards'});
   desenhar();
 })();
