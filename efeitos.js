@@ -98,7 +98,7 @@
     tropa: { bg: 'tropa', leg: 'Quim: «Sim, meu Comandante!»', html: E('🪖', 50, 50, 3.6, 'bob') + E('🎺', 74, 58, 2.4, 'shake') + E('🫡', 26, 58, 2.6, 'bob'), som: function () { som('bugle'); } }
   };
 
-  var CENA_CASO = { c1: 'tv', c2: 'bolo', c3: 'peido', c4: 'frango', c5: 'prenda', c6: 'natal', c7: 'padel', c8: 'ronco', c9: 'presepio', c10: 'bolorei' };
+  var CENA_CASO = { c0: 'tv', c1: 'tv', c2: 'bolo', c3: 'peido', c4: 'frango', c5: 'prenda', c6: 'natal', c7: 'padel', c8: 'ronco', c9: 'presepio', c10: 'bolorei' };
   var GAG = { pedro: 'peido', maria: 'peido', claudio: 'tv', paulo: 'ronco', leo: 'golo', joao: 'gta', tano: 'padel', tiago: 'padel', danny: 'padel', mariana: 'bolo', catarina: 'frango', nelo: 'frango', guito: 'paraquedas', paulinho: 'selfie', zepedro: 'bike', quim: 'tropa', ze: 'tropa' };
   function gagDe(id) { return GAG[id] || ''; }
 
