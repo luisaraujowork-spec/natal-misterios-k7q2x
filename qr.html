@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes e folha do organizador</title>
+<style>
+body{font:16px/1.4 system-ui,sans-serif;margin:0;padding:16px;background:#f4f1ea;color:#222}
+h1{margin:0 0 8px;font-size:22px}
+.ctl{background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:14px}
+.ctl label{display:inline-block;margin:4px 12px 4px 0}
+input[type=text]{width:100%;padding:8px;font:14px monospace}
+button{padding:10px 14px;font:600 15px system-ui;border-radius:8px;border:0;background:#b3262e;color:#fff;cursor:pointer;margin:4px 6px 4px 0}
+button.sec{background:#456}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{background:#fff;border:3px solid #000;border-radius:8px;padding:5px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+.card .band{background:#000;color:#fff;font-weight:800;border-radius:4px;padding:2px;font-size:15px;letter-spacing:0}
+.card .sub{font:600 12px system-ui;margin-top:2px}
+.card svg{width:100%;max-width:100px;height:auto;display:block;margin:6px auto 2px}
+.cards.grande .card svg{max-width:140px;margin:8px auto 4px}
+.card .n{font:700 17px system-ui}
+.card .cod{font:12px monospace;color:#555}
+.team-sheet{margin-bottom:20px}
+.team-sheet h2{margin:12px 0 4px;font-size:18px}
+.team-sheet table{border-collapse:collapse;width:100%;font-size:14px}
+.team-sheet td,.team-sheet th{border:1px solid #bbb;padding:4px 6px;text-align:left}
+.team-sheet td[contenteditable]{background:#fffbe6}
+.pb{page-break-before:always}
+.regras{border:2px solid #000;border-radius:6px;padding:6px 10px;margin:8px 0;font-size:13px;line-height:1.35}
+.regras b{font-weight:800}
+.diploma{border:6px double #000;padding:18px 22px;margin:0 0 14px;text-align:center;break-inside:avoid;page-break-inside:avoid;height:128mm;box-sizing:border-box}
+.diploma h2{font:800 26px Georgia,serif;margin:6px 0}
+.diploma .l{border-bottom:1px solid #000;height:26px;margin:10px 30px 2px;text-align:left;font-size:14px}
+.diploma .s{font-size:12px;color:#333}
+@page{size:A4;margin:10mm}
+.diplomas{display:none}
+body.mode-cards .folha,body.mode-cards .diplomas,body.mode-cards .jogo{display:none}
+body.mode-folha .cartoes,body.mode-folha .jogo,body.mode-folha .diplomas{display:none}
+body.mode-diplomas .cartoes,body.mode-diplomas .jogo,body.mode-diplomas .folha{display:none}
+body.mode-diplomas .diplomas{display:block}
+body.mode-jogo .cartoes,body.mode-jogo .folha,body.mode-jogo .diplomas{display:none}
+@media screen{ body.mode-cards .jogo{display:block} }
+@media print{
+  .ctl,.noprint{display:none}
+  body{background:#fff;padding:0}
+  .jogo{border:0!important}
+}
+</style>
+</head>
+<body class="mode-cards">
+<div class="ctl noprint">
+  <h1>QR codes e folha do organizador</h1>
+  <p><b>Endereço do jogo</b> (o do site publicado; já vem preenchido se abriste esta página a partir dele):</p>
+  <input type="text" id="base">
+  <p><b>Código da família</b> (vai dentro do QR de entrada; quem o ler vê as fotos): <input type="text" id="codigo" style="width:260px;font:14px monospace"></p>
+  <p>
+    <label>Modo: <select id="modo"><option value="mesmo">Todas as equipas jogam o MESMO caso</option><option value="rot">ROTAÇÃO: cada equipa um caso diferente</option></select></label>
+    <label>Caso: <select id="caso"></select></label>
+    <label>Folhas: <select id="tipo"><option value="part">Uma folha por caso (partilhada)</option><option value="eq">Uma folha por equipa</option></select></label>
+    <label>Cópias <input type="number" id="copias" min="1" max="10" value="1" style="width:55px"></label>
+    <label id="lrod" style="display:none">Rodada nº <input type="number" id="rod" min="1" max="20" value="1" style="width:60px"></label>
+    <br>Quantas equipas de cada tipo? <small>(só conta para os diplomas e para "uma folha por equipa")</small> <label>🧍 Solo <input type="number" id="n_solo" min="0" max="20" value="0" style="width:60px"></label><label>👥 Duplas <input type="number" id="n_dupla" min="0" max="20" value="4" style="width:60px"></label><label>🔺 Trios <input type="number" id="n_trio" min="0" max="20" value="2" style="width:60px"></label><label>🎉 Grupos (4+) <input type="number" id="n_grupo" min="0" max="20" value="2" style="width:60px"></label>
+  </p>
+  <button id="b0" class="sec">📱 1. QR de entrada (cola à porta)</button>
+  <button id="b1">🖨️ 2. Folhas das pistas (QR)</button>
+  <button id="b3" class="sec">🏆 3. Diplomas</button>
+  <button id="b2" class="sec">📋 (opcional) Chave com os códigos: NÃO é precisa para jogar</button>
+  <p style="font-size:13px;color:#555">Por defeito imprime UMA folha por caso (escolhe "TODOS os casos" para imprimir as 10 de uma vez); as equipas partilham-na à mesa, ou imprime mais cópias. O jogo confere os códigos e as respostas sozinho: ninguém precisa da chave e podes jogar à vontade. Em "rotação", cada equipa recebe um caso diferente; na rodada seguinte aumenta o nº da rodada e imprime outra vez.</p>
+</div>
+
+<div class="jogo" style="text-align:center;background:#fff;border:1px solid #ccc;border-radius:8px;padding:12px;margin-bottom:14px"><h2 style="margin:0 0 6px">📱 QR do jogo (aponta a câmara do telemóvel)</h2><div id="qrjogo" style="width:260px;margin:auto"></div><p style="font-size:13px;color:#555">Imprime também este QR e cola-o à entrada, para as equipas abrirem o jogo.</p></div>
+<div class="cartoes" id="cartoes"></div>
+<div class="folha" id="folha"></div>
+<div class="diplomas" id="diplomas"></div>
+
+<script src="qrcode.js"></script>
+<script src="cases.js"></script>
+<script src="cases2.js"></script>
+<script src="cases3.js"></script>
+<script src="cases4.js"></script>
+<script>
+(function(){
+  var base=document.getElementById('base');
+  var dir=location.href.replace(/[?#].*$/,'').replace(/[^\/]*$/,'');
+  base.value=dir+'index.html';
+  var sel=document.getElementById('caso');
+  CASOS.forEach(function(c){var o=document.createElement('option');o.value=c.id;o.textContent=c.titulo;sel.appendChild(o)});
+  (function(){var o=document.createElement('option');o.value='todos';o.textContent='★ TODOS os casos (1 folha por caso)';sel.insertBefore(o,sel.firstChild)})();
+
+  function url(c,p,t){return base.value.replace(/#.*$/,'')+'#/p/'+c.id+'/'+p.id+(t?'/'+t.id:'')}
+  function qrsvg(u){var q=qrcode(0,'M');q.addData(u);q.make();return q.createSvgTag({cellSize:4,margin:1,scalable:true})}
+
+  function equipasLista(){
+    var l=[];
+    MODOS.forEach(function(m){
+      var n=Math.max(0,Math.min(MAX_NUM,+document.getElementById('n_'+m.id).value||0));
+      for(var i=1;i<=n;i++)l.push({modo:m,num:i,id:eqId(m.id,i),label:eqLabel(m.id,i)});
+    });
+    return l;
+  }
+  function desenhar(){
+    var part=document.getElementById('tipo').value==='part',copias=Math.max(1,+document.getElementById('copias').value||1);
+    var todos=sel.value==='todos';
+    var c0=todos?CASOS[0]:CASOS.filter(function(x){return x.id===sel.value})[0],teams=equipasLista(),ch='',fh='';
+    var rot=document.getElementById('modo').value==='rot',rod=+document.getElementById('rod').value||1;
+    document.getElementById('lrod').style.display=rot?'inline-block':'none';
+    sel.disabled=rot;
+    /* modo mesmo: todas o caso escolhido; rotação: equipa i joga o caso (i + rodada-1) */
+    function casoDe(ti){return rot?CASOS[(ti+rod-1)%CASOS.length]:c0}
+    var usados=[],c=c0;
+    if(part){
+      /* uma folha A4 por caso, partilhada (QR sem equipa) */
+      var lista=todos?CASOS:[c0],np=0;
+      lista.forEach(function(cc){
+        if(usados.indexOf(cc)<0)usados.push(cc);
+        for(var k=0;k<copias;k++){
+          ch+='<div class="'+(np++?'pb':'')+'"><h2 style="margin:0 0 4px;font-size:26px;border:4px solid #000;padding:6px 10px;display:inline-block">'+cc.icone+' '+cc.titulo.replace(/&/g,'&amp;')+'</h2>'+(copias>1?' <span style="font-size:14px">cópia '+(k+1)+'</span>':'')+'<div class="regras"><b>Como jogar:</b> 1) Abram o jogo no telemóvel (QR da entrada), escolham o vosso modo (Solo, Dupla, Trio ou Grupo) e o <b>número da vossa equipa</b>. 2) Leiam o QR da <b>pista 1</b> com a câmara. 3) Cada pista traz um <b>🔐 Cadeado</b>: resolvam-no para obter o código da pista seguinte (as pistas 🔒 pedem código). 4) Quando souberem <b>quem, como e porquê</b>, vão ao separador ⚖️ Acusar. <b>Penalizações:</b> código errado +1 min · acusação errada +3 min · dica +5 min. Ganha o <b>menor tempo</b>. Trapacear dá azar no bacalhau. 🐟</div><div class="cards grande" style="grid-template-columns:repeat(3,1fr);margin-top:8px">';
+          cc.pistas.forEach(function(p){
+            ch+='<div class="card"><div class="band">PISTA '+p.id+'</div>'+qrsvg(url(cc,p,null))+'<div class="cod">'+(p.codigo?'🔒 pede código':'aberta')+'</div></div>';
+          });
+          ch+='</div></div>';
+        }
+      });
+    }
+    /* uma folha A4 por equipa, com todos os QR do caso (para ter na mesa) */
+    if(!part)teams.forEach(function(t,ti){
+      c=casoDe(ti);if(usados.indexOf(c)<0)usados.push(c);
+      ch+='<div class="'+(ti?'pb':'')+'"><h2 style="margin:0 0 4px;font-size:30px;border:4px solid #000;padding:6px 10px;display:inline-block">'+t.label+'</h2> <span style="font-size:16px">'+t.modo.desc+' · <b>'+c.titulo+'</b></span><div class="regras"><b>Como jogar:</b> 1) Abram o jogo no telemóvel (QR da entrada) e escolham <b>'+t.modo.nome+' '+t.num+'</b>. 2) Leiam o QR da <b>pista 1</b> com a câmara. 3) Cada pista traz um <b>🔐 Cadeado</b>: resolvam-no para obter o código da pista seguinte (as pistas 🔒 pedem código). 4) Quando souberem <b>quem, como e porquê</b>, vão ao separador ⚖️ Acusar. <b>Penalizações:</b> código errado +1 min · acusação errada +3 min · dica +5 min. Ganha o <b>menor tempo</b>. Trapacear dá azar no bacalhau. 🐟</div><div class="cards" style="grid-template-columns:repeat(4,1fr);margin-top:8px">';
+      c.pistas.forEach(function(p){
+        ch+='<div class="card"><div class="band">'+t.label+'</div>'+qrsvg(url(c,p,t))+'<div class="n">PISTA '+p.id+'</div>'+(p.codigo?'<div class="cod">🔒 pede código</div>':'<div class="cod">aberta</div>')+'</div>';
+      });
+      ch+='</div></div>';
+    });
+    /* chave do organizador */
+    fh='<h1>Chave do organizador'+(rot?' · rodada '+rod:'')+'</h1><p>'+teams.length+' equipas · uma folha A4 por equipa. <b>Não mostres esta folha às equipas.</b></p>';
+    if(rot){fh+='<h2>Que caso joga cada equipa</h2><table><tr><th>Equipa</th><th>Caso</th></tr>';teams.forEach(function(t,ti){fh+='<tr><td><b>'+t.label+'</b></td><td>'+casoDe(ti).titulo+'</td></tr>'});fh+='</table>'}
+    usados.forEach(function(cc){
+      fh+='<h2>'+cc.titulo+'</h2><table><tr><th>Pista</th><th>Título</th><th>Código</th></tr>';
+      cc.pistas.forEach(function(p){fh+='<tr><td>'+p.id+'</td><td>'+p.titulo+'</td><td><b>'+(p.codigo?atob(p.codigo):'(abre logo)')+'</b></td></tr>'});
+      fh+='</table>';
+    });
+    fh+='<h2>Equipas (escreve os nomes à mão)</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th>Equipa</th><th>Quem são</th></tr>';
+    teams.forEach(function(t){fh+='<tr><td style="border:1px solid #bbb;padding:6px"><b>'+t.label+'</b></td><td style="border:1px solid #bbb;padding:6px;height:22px"></td></tr>'});
+    fh+='</table>';
+    var premios=['Detetive Oficial da Família','Sherlock do Bacalhau','Hercule Poirot de Consoada','Inspetor Gadget de Natal','Miss Marple da Mesa Grande','Comissário Rex de Fafe'];
+    var dh='';
+    teams.forEach(function(t,ti){
+      dh+='<div class="diploma"><div style="font-size:42px">🏆🎄🔎</div><div class="s">MISTÉRIOS DE NATAL DA FAMÍLIA · CONSOADA 2026</div><h2>DIPLOMA DE<br>'+premios[ti%premios.length].toUpperCase()+'</h2><div>concedido à equipa</div><div style="font:800 32px system-ui;border:4px solid #000;display:inline-block;padding:2px 16px;margin:6px 0">'+t.label+'</div><div class="l">Quem são:</div><div class="l">Caso resolvido:</div><div class="l">Tempo total:</div><p class="s" style="margin-top:12px">O árbitro certifica, sob juramento de bacalhau, que esta equipa raciocinou, discutiu, desconfiou de toda a família e (quase) não fez batota.</p><div class="l" style="margin-top:18px;width:40%;margin-left:auto;margin-right:auto">O Árbitro</div></div>';
+    });
+    if(!ch)ch='<p>Sem equipas.</p>';
+    document.getElementById('cartoes').innerHTML=ch;
+    document.getElementById('folha').innerHTML=fh;
+    document.getElementById('diplomas').innerHTML=dh;
+  }
+  var ctl=[base,sel,document.getElementById('modo'),document.getElementById('rod'),document.getElementById('tipo'),document.getElementById('copias')].concat(MODOS.map(function(m){return document.getElementById('n_'+m.id)}));
+  ctl.forEach(function(e){e.addEventListener('input',desenhar);e.addEventListener('change',desenhar)});
+  document.getElementById('b1').onclick=function(){document.body.className='mode-cards';window.print()};
+  document.getElementById('b2').onclick=function(){document.body.className='mode-folha';window.print()};
+  document.getElementById('b0').onclick=function(){document.body.className='mode-jogo';window.print()};
+  document.getElementById('b3').onclick=function(){document.body.className='mode-diplomas';window.print()};
+  function qrjogo(){var k=document.getElementById('codigo').value.trim();document.getElementById("qrjogo").innerHTML=qrsvg(base.value+(k?'?k='+encodeURIComponent(k):''))}
+  document.getElementById('codigo').addEventListener('input',qrjogo);
+  base.addEventListener("input",qrjogo);qrjogo();
+  window.addEventListener('afterprint',function(){document.body.className='mode-cards'});
+  /* parametros no endereço (para gerar PDFs): ?base=&caso=c1&modo=mesmo|rot&rod=1&n_solo=0&n_dupla=4&n_trio=2&n_grupo=2&v=jogo|cartoes|diplomas|folha */
+  (function(){
+    var q={};location.search.replace(/^\?/,'').split('&').forEach(function(kv){var a=kv.split('=');if(a[0])q[a[0]]=decodeURIComponent(a[1]||'')});
+    if(q.k)document.getElementById('codigo').value=q.k;
+    if(q.base){base.value=q.base}
+    qrjogo();
+    if(q.caso)sel.value=q.caso;
+    if(q.modo)document.getElementById('modo').value=q.modo;
+    if(q.rod)document.getElementById('rod').value=q.rod;
+    if(q.tipo)document.getElementById('tipo').value=q.tipo;
+    if(q.copias)document.getElementById('copias').value=q.copias;
+    MODOS.forEach(function(m){if(q['n_'+m.id]!==undefined)document.getElementById('n_'+m.id).value=q['n_'+m.id]});
+    if(q.v)document.body.className='mode-'+(q.v==='cartoes'?'cards':q.v);
+  })();
+  desenhar();
+})();
+</script>
+</body>
+</html>
